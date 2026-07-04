@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Paper Frame Controller</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #ff1493;
+            --bg-color: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Gradient Background Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 20s infinite ease-in-out alternate;
+            z-index: -1;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary);
+            top: -100px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary);
+            bottom: -50px;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(100px, 100px) scale(1.2); }
+            100% { transform: translate(-50px, 50px) scale(0.9); }
+        }
+
+        /* Glassmorphism Container */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(138, 43, 226, 0.15);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .preview-container {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #imagePreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .preview-placeholder {
+            position: absolute;
+            color: var(--text-muted);
+            font-size: 14px;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 10px 20px -10px var(--primary);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -10px var(--primary);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        #status {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            min-height: 20px;
+            transition: opacity 0.3s ease;
+        }
+        
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+    </style>
+</head>
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="glass-panel">
+        <h1>E-Paper Controller</h1>
+        <p>Paste a direct link to a JPG image below. The frame will automatically download it on its next refresh cycle.</p>
+
+        <div class="preview-container">
+            <span class="preview-placeholder" id="placeholderText">Image Preview</span>
+            <img id="imagePreview" src="" alt="Preview">
+        </div>
+
+        <div class="input-group">
+            <label for="imageUrl">Image URL (.jpg only)</label>
+            <input type="url" id="imageUrl" placeholder="https://example.com/photo.jpg" autocomplete="off">
+        </div>
+
+        <div class="input-group">
+            <label for="passcode">Admin Passcode</label>
+            <input type="password" id="passcode" placeholder="Enter security passcode">
+        </div>
+
+        <button id="updateBtn">Update Display Frame</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        // NOTE: Replace this with your actual deployed Cloudflare Worker URL
+        const WORKER_URL = "https://epaper-controller.superseatsandaccessories.workers.dev/update";
+
+        const urlInput = document.getElementById('imageUrl');
+        const passInput = document.getElementById('passcode');
+        const preview = document.getElementById('imagePreview');
+        const placeholder = document.getElementById('placeholderText');
+        const updateBtn = document.getElementById('updateBtn');
+        const statusEl = document.getElementById('status');
+
+        // Debounce preview loading
+        let timeout = null;
+        urlInput.addEventListener('input', (e) => {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                const url = e.target.value;
+                if(url && (url.startsWith('http://') || url.startsWith('https://'))) {
+                    preview.src = url;
+                    preview.onload = () => {
+                        preview.style.opacity = '1';
+                        placeholder.style.opacity = '0';
+                    };
+                    preview.onerror = () => {
+                        preview.style.opacity = '0';
+                        placeholder.style.opacity = '1';
+                        placeholder.textContent = 'Invalid Image URL';
+                    };
+                } else {
+                    preview.style.opacity = '0';
+                    placeholder.style.opacity = '1';
+                    placeholder.textContent = 'Image Preview';
+                }
+            }, 500);
+        });
+
+        updateBtn.addEventListener('click', async () => {
+            const url = urlInput.value.trim();
+            const passcode = passInput.value;
+
+            if (!url) {
+                showStatus("Please enter an image URL", "error");
+                return;
+            }
+            if (!passcode) {
+                showStatus("Passcode is required", "error");
+                return;
+            }
+
+            updateBtn.textContent = "Updating...";
+            updateBtn.disabled = true;
+            statusEl.textContent = "";
+
+            try {
+                const response = await fetch(WORKER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, passcode })
+                });
+
+                if (response.ok) {
+                    showStatus("Successfully updated! Frame will refresh soon.", "success");
+                } else if (response.status === 401) {
+                    showStatus("Incorrect Passcode", "error");
+                } else {
+                    showStatus("Error updating the frame", "error");
+                }
+            } catch (err) {
+                showStatus("Network error connecting to Cloudflare Worker", "error");
+            } finally {
+                updateBtn.textContent = "Update Display Frame";
+                updateBtn.disabled = false;
+            }
+        });
+
+        function showStatus(message, type) {
+            statusEl.textContent = message;
+            statusEl.className = type;
+            statusEl.style.opacity = '0';
+            setTimeout(() => statusEl.style.opacity = '1', 50);
+        }
+    </script>
+</body>
+</html>
